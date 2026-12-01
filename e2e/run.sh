@@ -66,7 +66,7 @@ apiservice_available() {
 }
 wait_for 60 "APIService taken over from prometheus-adapter" apiservice_is_mux
 wait_for 120 "APIService Available" apiservice_available
-kubectl -n metrics-mux logs deploy/metrics-mux | grep -E 'updated APIService|issued serving' || fail "no takeover log line"
+kubectl -n metrics-mux logs -l app.kubernetes.io/name=metrics-mux --tail=-1 | grep -E 'updated APIService|issued serving' || fail "no takeover log line"
 
 log "workloads: one HPA on a prometheus-adapter metric, one KEDA ScaledObject"
 kubectl apply -f e2e/workloads.yaml
@@ -138,6 +138,6 @@ wait_for 90 "APIService points at metrics-mux again" apiservice_is_mux
 wait_for 120 "APIService Available again" apiservice_available
 
 log "routing log"
-kubectl -n metrics-mux logs deploy/metrics-mux --all-containers --prefix=false | grep 'external metric' | tail -4
+kubectl -n metrics-mux logs -l app.kubernetes.io/name=metrics-mux --tail=-1 | grep 'external metric' | tail -4
 echo
 echo "E2E PASSED"
